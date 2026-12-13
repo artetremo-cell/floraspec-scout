@@ -1,0 +1,47 @@
+name: "🐞 Fehler melden / Report a bug"
+description: "Etwas funktioniert nicht wie erwartet. / Something doesn't work as expected."
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke, dass du hilfst, FloraSpec Scout besser zu machen! 🔍 / Thanks for helping to improve FloraSpec Scout! 🔍
+
+        > [!IMPORTANT]
+        > Dieses Repository ist **öffentlich**. Firmware-Sicherungen (voll.bin) **nie** hochladen – sie enthalten WLAN-Passwörter. Die MAC-Adresse kannst du unkenntlich machen.
+        > This repository is **public**. **Never** upload firmware backups (voll.bin) – they contain Wi-Fi passwords. You may blank out the MAC address.
+  - type: dropdown
+    id: system
+    attributes:
+      label: "System"
+      options: ["Windows", "Linux", "Anderes / Other"]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Scout-Version"
+      description: "Steht unter „Über Scout“ / see „Über Scout“"
+    validations:
+      required: true
+  - type: input
+    id: board
+    attributes:
+      label: "Board / Chip"
+      description: "z. B. / e.g. ESP32-S3 WROOM CAM, ESP32-CAM AI-Thinker, ESP32-C3 SuperMini"
+    validations:
+      required: true
+  - type: textarea
+    id: was
+    attributes:
+      label: "Was ist passiert? / What happened?"
+      description: "Was hast du erwartet, was kam stattdessen? / What did you expect, what happened instead?"
+    validations:
+      required: true
+  - type: textarea
+    id: protokoll
+    attributes:
+      label: "Protokoll / Log"
+      description: "Unter „ESP scannen“ → „Protokoll anzeigen“ kopieren / copy from „Protokoll anzeigen“"
+      render: text

@@ -1,0 +1,24 @@
+name: "🧩 Board ergänzen / Add a board"
+description: "Scout kennt dein Board noch nicht? / Scout doesn't know your board yet?"
+title: "[Board] "
+labels: ["board"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: "Board-Name / Board name"
+      description: "Mit Link zum Verkäufer oder Hersteller / with a link to the seller or manufacturer"
+    validations:
+      required: true
+  - type: textarea
+    id: pins
+    attributes:
+      label: "Herausgeführte Pins / Exposed pins"
+      description: "Welche GPIOs stehen auf dem Board? Ein Foto oder Link zum Pinout hilft sehr. / Which GPIOs are printed on the board? A photo or pinout link helps a lot."
+    validations:
+      required: true
+  - type: textarea
+    id: extras
+    attributes:
+      label: "Kamera, SD, Display, LEDs, Tasten / Camera, SD, display, LEDs, buttons"
+      description: "Was ist auf dem Board verbaut und an welchen Pins? Gern auch den Scout-Export (Text) anhängen. / What is on the board and on which pins? Feel free to attach the Scout text export."
