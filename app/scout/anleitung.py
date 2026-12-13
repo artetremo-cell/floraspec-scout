@@ -218,3 +218,45 @@ def skizze_svg(art, g=None, sda=None, scl=None):
         z.append(f'<text x="260" y="{h - 12}" text-anchor="middle" fill="#555">{fuss}</text>')
     z.append("</svg>")
     return "\n".join(z)
+
+
+ROLLEN_FARBE = {"3V3": "#d03030", "5V": "#e06010", "GND": "#222222", "SIGNAL": "#e0a000", "SDA": "#2060d0",
+                "SCL": "#9040c0"}
+
+
+def _x(t):
+    return str(t).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def verkabelung_svg(titel, leitungen, widerstand=None, fuss=""):
+    """leitungen: [(Beschriftung am Sensor, Rolle, Text am ESP)]; widerstand: (Rolle oben, Rolle unten, Text)"""
+    n = len(leitungen)
+    h = 80 + 52 * n + (34 if fuss else 0)
+    z = [f'<svg xmlns="http://www.w3.org/2000/svg" width="560" height="{h}" viewBox="0 0 560 {h}" '
+         'font-family="sans-serif" font-size="14">',
+         f'<rect width="560" height="{h}" fill="#ffffff"/>',
+         f'<rect x="16" y="44" width="150" height="{52 * n + 12}" rx="8" fill="#173f26"/>',
+         '<text x="91" y="32" text-anchor="middle" font-weight="bold" fill="#173f26">ESP32</text>',
+         f'<rect x="394" y="44" width="150" height="{52 * n + 12}" rx="8" fill="#2f9e4a"/>',
+         f'<text x="469" y="32" text-anchor="middle" font-weight="bold" fill="#173f26">{_x(titel[:30])}</text>']
+    ys = {}
+    for i, (sensor_pin, rolle, esp_text) in enumerate(leitungen):
+        y = 76 + 52 * i
+        ys[rolle] = y
+        farbe = ROLLEN_FARBE.get(rolle, "#e0a000")
+        z.append(f'<text x="156" y="{y + 5}" text-anchor="end" fill="white" font-weight="bold">{_x(esp_text)}</text>')
+        z.append(f'<text x="404" y="{y + 5}" fill="white">{_x(sensor_pin)}</text>')
+        z.append(f'<line x1="166" y1="{y}" x2="394" y2="{y}" stroke="{farbe}" stroke-width="6" stroke-linecap="round"/>')
+    if widerstand and widerstand[0] in ys and widerstand[1] in ys:
+        y1, y2 = sorted((ys[widerstand[0]], ys[widerstand[1]]))
+        x = 330
+        z.append(f'<circle cx="{x}" cy="{y1}" r="5" fill="#333"/><circle cx="{x}" cy="{y2}" r="5" fill="#333"/>')
+        mitte = (y1 + y2) / 2
+        z.append(f'<line x1="{x}" y1="{y1}" x2="{x}" y2="{mitte - 18}" stroke="#333" stroke-width="3"/>')
+        z.append(f'<line x1="{x}" y1="{mitte + 18}" x2="{x}" y2="{y2}" stroke="#333" stroke-width="3"/>')
+        z.append(f'<rect x="{x - 9}" y="{mitte - 18}" width="18" height="36" fill="#f3e0b5" stroke="#333" stroke-width="2"/>')
+        z.append(f'<text x="{x - 14}" y="{mitte + 5}" text-anchor="end" fill="#333" font-size="13">{_x(widerstand[2])}</text>')
+    if fuss:
+        z.append(f'<text x="280" y="{h - 14}" text-anchor="middle" fill="#555" font-size="13">{_x(fuss)}</text>')
+    z.append("</svg>")
+    return "\n".join(z)

@@ -20,6 +20,7 @@ class Board:
     display: str = ""
     i2c_merkmal: tuple = ()               # ((sda, scl, {adressen}), …) – typische Geräte auf dem Board
     sd_pins: tuple = ()                   # Pins des Kartenlesers (haben Pull-ups, auch ohne Karte)
+    beschriftung: dict = field(default_factory=dict)   # GPIO → Aufdruck am Board, wenn er anders heißt
     strom: str = ""
     hinweis: str = ""
 
@@ -69,10 +70,14 @@ BOARDS = [
           (1, 2, 3, 4, 5, 6, 7, 8, 9, 43, 44),
           {21: "Benutzer-LED / SD-CS (Sense)", 41: "Mikrofon (Sense)", 42: "Mikrofon (Sense)"},
           kamera="XIAO_ESP32S3", sd="spi",
+          beschriftung={1: "D0", 2: "D1", 3: "D2", 4: "D3", 5: "D4", 6: "D5", 43: "D6", 44: "D7", 7: "D8", 8: "D9",
+                        9: "D10"},
           strom="3V3-Pin max. ca. 700 mA laut Seeed",
           hinweis="Beim Sense-Aufsatz teilt sich die SD-Karte GPIO 7, 8, 9 mit den Pins D8–D10."),
     Board("xiao-esp32c3", "Seeed XIAO ESP32C3", "esp32c3",
-          (2, 3, 4, 5, 6, 7, 21, 20, 8, 9, 10), {9: "BOOT-Taste"}),
+          (2, 3, 4, 5, 6, 7, 21, 20, 8, 9, 10), {9: "BOOT-Taste"},
+          beschriftung={2: "D0", 3: "D1", 4: "D2", 5: "D3", 6: "D4", 7: "D5", 21: "D6", 20: "D7", 8: "D8", 9: "D9",
+                        10: "D10"}),
     Board("esp32c3-supermini", "ESP32-C3 SuperMini", "esp32c3",
           (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 21), {8: "blaue LED (Strapping-Pin!)", 9: "BOOT-Taste"},
           hinweis="Sehr kleines Board ohne USB-Seriell-Chip – zum Flashen ggf. BOOT halten und einstecken."),
@@ -82,7 +87,9 @@ BOARDS = [
           (4, 5, 6, 7, 0, 1, 8, 10, 11, 2, 3, 16, 17, 15, 23, 22, 21, 20, 19, 18, 9, 13, 12),
           {8: "RGB-LED", 9: "BOOT-Taste"}),
     Board("xiao-esp32c6", "Seeed XIAO ESP32C6", "esp32c6",
-          (0, 1, 2, 21, 22, 23, 16, 17, 19, 20, 18), {15: "Benutzer-LED", 9: "BOOT-Taste"}),
+          (0, 1, 2, 21, 22, 23, 16, 17, 19, 20, 18), {15: "Benutzer-LED", 9: "BOOT-Taste"},
+          beschriftung={0: "D0", 1: "D1", 2: "D2", 21: "D3", 22: "D4", 23: "D5", 16: "D6", 17: "D7", 19: "D8", 20: "D9",
+                        18: "D10"}),
     Board("lolin-s2-mini", "LOLIN / WEMOS S2 mini", "esp32s2",
           (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 33, 34, 35, 36, 37, 38, 39, 40),
           {15: "blaue LED", 0: "BOOT-Taste"}),

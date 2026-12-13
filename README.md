@@ -17,6 +17,9 @@ so you can fit it with sensors and use it with [FloraSpec](https://github.com/ar
 4. Restores your old firmware.
 5. Shows an overview: which pins are free, which only with care, how many sensors of each kind still fit – plus a ready-made pin plan with wiring sketches.
 
+A **wiring guide** lets you pick which sensors you want and how many; Scout assigns pins and shows step by step
+with sketches what goes where – including resistors, I²C addresses and power budget (exportable as HTML).
+
 Pin plans can be **saved** (with board, notes and exposed pins), reopened later, exported as text or shared as a file.
 
 A beginner's guide (**„Basteln lernen“**) covers 3.3 V vs. 5 V and GND, current limits, common sensors,

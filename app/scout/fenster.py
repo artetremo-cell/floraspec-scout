@@ -324,6 +324,11 @@ class SeiteErgebnis(QWidget):
         zeile.addWidget(self.board, 1)
         self.board_info = QLabel()
         zeile.addWidget(self.board_info)
+        self.verkabeln_knopf = QPushButton("🔌 Verkabelungsanleitung")
+        self.verkabeln_knopf.setObjectName("haupt")
+        self.verkabeln_knopf.setToolTip("Sensoren auswählen und Schritt für Schritt sehen, was an welchen Pin kommt")
+        self.verkabeln_knopf.clicked.connect(self.verkabeln)
+        zeile.addWidget(self.verkabeln_knopf)
         l.addLayout(zeile)
         self.pin_hinweis = kasten(
             "<b>Welche Pins dein Board herausführt, kann kein Programm messen.</b> Sieh auf dem Board selbst nach "
@@ -415,7 +420,7 @@ class SeiteErgebnis(QWidget):
         self._knoepfe(False)
 
     def _knoepfe(self, an):
-        for b in (self.speichern_knopf, self.text_knopf, self.json_knopf, self.board):
+        for b in (self.speichern_knopf, self.text_knopf, self.json_knopf, self.board, self.verkabeln_knopf):
             b.setEnabled(an)
 
     # ----- laden
@@ -562,6 +567,8 @@ class SeiteErgebnis(QWidget):
             txt += ("<br><br><span style='color:#a05000'>Achtung: Für dieses Board weiß Scout nicht, welche Pins "
                     "herausgeführt sind – die Zahlen gelten nur, wenn alle Pins erreichbar sind. Bitte in der "
                     "Pin-Tabelle abhaken.</span>")
+        txt += ("<br><br><a href='verkabeln:'><b>→ Verkabelungsanleitung öffnen</b></a> – Sensoren auswählen und "
+                "sehen, was genau an welchen Pin kommt.")
         karte("🔌 Was du noch anschließen kannst", txt, "#ffffff")
         if b and (b.hinweis or b.strom):
             karte("ℹ Zum Board", (b.hinweis + "<br>" if b.hinweis else "") +
@@ -575,7 +582,9 @@ class SeiteErgebnis(QWidget):
 
     def _link(self, url):
         s = url.toString()
-        if s.startswith("kapitel:"):
+        if s.startswith("verkabeln:"):
+            self.verkabeln()
+        elif s.startswith("kapitel:"):
             self.kapitel_oeffnen.emit(s.split(":", 1)[1])
         else:
             QDesktopServices.openUrl(url)
@@ -690,7 +699,19 @@ class SeiteErgebnis(QWidget):
                 "board": self.board.currentData(), "board_name": b.name if b else "Anderes / unbekanntes Board",
                 "herausgefuehrt": self.sitzung.get("herausgefuehrt"), "ergebnis": self.erg.als_dict(),
                 "vorschlag": {str(g): r for g, (r, _t) in self.vorschlag.zuweisung.items()},
+                "wuensche": self.sitzung.get("wuensche") or {},
                 "programm": f"FloraSpec Scout {VERSION}"}
+
+    def verkabeln(self):
+        if not self.erg:
+            return
+        from .verkabelung import VerkabelungDialog
+        dlg = VerkabelungDialog(self, self.erg, self.pins, self._board(), self.sitzung.get("wuensche"))
+        if dlg.exec() == QDialog.Accepted:
+            self.sitzung["wuensche"] = dlg.wuensche()
+            if self.sitzung.get("kennung") and not self.sitzung.get("beispiel"):
+                self.sitzung["kennung"] = speicher.belegung_speichern(self._daten(), self.sitzung["kennung"])
+                self.gespeichert.emit()
 
     def speichern(self):
         if not self.erg or self.sitzung.get("beispiel"):
@@ -945,7 +966,7 @@ class Hauptfenster(QMainWindow):
         for d in speicher.belegungen():
             if mac and d.get("ergebnis", {}).get("chipinfo", {}).get("mac") == mac:
                 sitzung.update({"board": d.get("board"), "herausgefuehrt": d.get("herausgefuehrt"),
-                                "name": d.get("name"), "notiz": d.get("notiz")})
+                                "name": d.get("name"), "notiz": d.get("notiz"), "wuensche": d.get("wuensche")})
                 break
         self.ergebnis.zeigen(erg, sitzung)
         self.navi.setCurrentRow(1)
@@ -957,7 +978,8 @@ class Hauptfenster(QMainWindow):
     def _oeffnen(self, d):
         erg = Ergebnis.aus_dict(d.get("ergebnis", {}))
         self.ergebnis.zeigen(erg, {"name": d.get("name"), "notiz": d.get("notiz"), "board": d.get("board"),
-                                   "herausgefuehrt": d.get("herausgefuehrt"), "kennung": d.get("kennung")})
+                                   "herausgefuehrt": d.get("herausgefuehrt"), "kennung": d.get("kennung"),
+                                   "wuensche": d.get("wuensche")})
         self.navi.setCurrentRow(1)
 
     def _kapitel(self, k):

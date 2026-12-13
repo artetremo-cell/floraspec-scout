@@ -17,6 +17,11 @@ damit du es mit Sensoren bestücken und in [FloraSpec](https://github.com/artetr
 4. Er spielt deine alte Firmware wieder auf.
 5. Du bekommst eine Übersicht: welche Pins frei sind, welche nur mit Vorsicht, wie viele Sensoren jeder Art noch passen – und einen fertigen Belegungsvorschlag mit Anschluss-Skizzen.
 
+Mit der **Verkabelungsanleitung** wählst du aus, welche Sensoren du anschließen willst und wie viele (Bodenfeuchte,
+DHT22, DS18B20, SHT31/SHT40, BME280, BH1750, SCD40, Schwimmerschalter, Relais …). Scout verteilt sie auf passende Pins
+und zeigt Schritt für Schritt mit Skizzen, was wohin kommt – inklusive Widerständen, I²C-Adressen und Strombedarf.
+Als HTML zum Ausdrucken speicherbar.
+
 Belegungen lassen sich **speichern** (mit Board, Notizen und herausgeführten Pins) und später wieder öffnen,
 als Text exportieren oder als Datei weitergeben.
 

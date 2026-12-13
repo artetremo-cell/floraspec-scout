@@ -25,6 +25,7 @@ class Chip:
     touch: frozenset = frozenset()
     dac: frozenset = frozenset()
     jtag: frozenset = frozenset()
+    selten: frozenset = frozenset()          # gibt es am Chip, sind aber fast nie herausgeführt
     i2c_standard: tuple = ()
     kamera_moeglich: bool = False
     hinweise: tuple = ()
@@ -49,6 +50,7 @@ CHIPS = {
             15: "Beim Einschalten LOW schaltet die Startmeldungen ab – sonst harmlos.",
         },
         strapping_mild=frozenset({15}),
+        selten=frozenset({37, 38}),
         touch=frozenset({0, 2, 4, 12, 13, 14, 15, 27, 32, 33}),
         dac=frozenset({25, 26}),
         jtag=frozenset({12, 13, 14, 15}),
