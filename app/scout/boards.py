@@ -19,6 +19,7 @@ class Board:
     sd: str = ""                          # erwartete SD-Anbindung („mmc“ / „spi“)
     display: str = ""
     i2c_merkmal: tuple = ()               # ((sda, scl, {adressen}), …) – typische Geräte auf dem Board
+    sd_pins: tuple = ()                   # Pins des Kartenlesers (haben Pull-ups, auch ohne Karte)
     strom: str = ""
     hinweis: str = ""
 
@@ -37,7 +38,7 @@ BOARDS = [
     Board("esp32-cam", "ESP32-CAM (AI-Thinker)", "esp32",
           (0, 1, 3, 2, 4, 12, 13, 14, 15, 16),
           {4: "helle Blitz-LED", 33: "rote LED (Rückseite)", 0: "IO0 – zum Flashen mit GND verbinden"},
-          kamera="AI_THINKER", sd="mmc",
+          kamera="AI_THINKER", sd="mmc", sd_pins=(2, 14, 15),
           strom="Mit 5 V versorgen (5V-Pin) – über 3,3 V läuft die Kamera oft instabil.",
           hinweis="Sehr wenige freie Pins: SD-Karte (2, 14, 15) und Kamera belegen fast alles. GPIO 16 ist "
                   "beim PSRAM belegt. Mit SD im 1-Bit-Modus bleiben 12 und 13 frei (12 beim Start nicht HIGH!)."),
@@ -60,7 +61,7 @@ BOARDS = [
           (4, 5, 6, 7, 15, 16, 17, 18, 8, 3, 46, 9, 10, 11, 12, 13, 14, 43, 44, 1, 2, 42, 41, 40, 39, 38,
            37, 36, 35, 0, 45, 48, 47, 21, 20, 19),
           {2: "LED (bei vielen Nachbauten)", 48: "RGB-LED (bei manchen Nachbauten)", 0: "BOOT-Taste"},
-          kamera="ESP32S3_EYE", sd="mmc",
+          kamera="ESP32S3_EYE", sd="mmc", sd_pins=(38, 39, 40),
           strom="Über USB-C 5 V · 3V3-Pin für Sensoren",
           hinweis="Kamera und SD-Karte (38, 39, 40) belegen viele Pins. Gut frei für Sensoren: 1, 3 (analog), "
                   "14, 21, 41, 42, 47 – genau dort sucht die FloraSpec-Kamera-Firmware automatisch nach Sensoren."),
@@ -101,6 +102,16 @@ BOARDS = [
                   "bitte am Board/im Datenblatt des Verkäufers nachsehen."),
 ]
 
+# Pins der Kamera-Anschlüsse (wie firmware/ScoutFirmware/kameras.h), für Boards ohne gesteckte Kamera
+KAMERA_PINS = {
+    "AI_THINKER": {"pwdn": 32, "xclk": 0, "sda": 26, "scl": 27, "d7": 35, "d6": 34, "d5": 39, "d4": 36, "d3": 21,
+                   "d2": 19, "d1": 18, "d0": 5, "vsync": 25, "href": 23, "pclk": 22},
+    "ESP32S3_EYE": {"xclk": 15, "sda": 4, "scl": 5, "d7": 16, "d6": 17, "d5": 18, "d4": 12, "d3": 10, "d2": 8,
+                    "d1": 9, "d0": 11, "vsync": 6, "href": 7, "pclk": 13},
+    "XIAO_ESP32S3": {"xclk": 10, "sda": 40, "scl": 39, "d7": 48, "d6": 11, "d5": 12, "d4": 14, "d3": 16, "d2": 18,
+                     "d1": 17, "d0": 15, "vsync": 38, "href": 47, "pclk": 13},
+}
+
 BOARD_NACH_KENNUNG = {b.kennung: b for b in BOARDS}
 
 UNBEKANNT = "unbekannt"
@@ -131,6 +142,15 @@ def vermuten(ergebnis):
             art = ergebnis.sd.get("art", "")
             if (b.sd == "mmc") == art.startswith("SD_MMC"):
                 p += 2
+            if b.sd_pins and set(b.sd_pins) == {v for v in ergebnis.sd.get("pins", {}).values() if isinstance(v, int)}:
+                p += 8
+        elif b.sd_pins and sd_leser_vermutet(ergebnis, b.sd_pins):
+            p += 5
         kandidaten.append((p, b))
     kandidaten.sort(key=lambda x: -x[0])
     return kandidaten
+
+
+def sd_leser_vermutet(ergebnis, pins):
+    """Kartenleser-Leitungen haben eigene Pull-up-Widerstände – auch ohne Karte messbar."""
+    return all(ergebnis.pins.get(g, {}).get("pu") == 1 and ergebnis.pins.get(g, {}).get("pd") == 1 for g in pins)

@@ -107,6 +107,8 @@ class PinInfo:
     funde: list = field(default_factory=list)
 
     def faehigkeiten(self):
+        if self.klasse == TABU:
+            return "–"
         f = []
         if self.analog:
             f.append("analog")
@@ -127,7 +129,12 @@ def pins_bewerten(erg: Ergebnis, herausgefuehrt=None, board=None):
         return []
     onboard = board.onboard if board else {}
     kam = _pins_von(erg.kamera.get("pins")) if erg.kamera.get("gefunden") else set()
+    kam_leer = {}
+    if not kam and board and board.kamera in boards_mod.KAMERA_PINS:
+        kam_leer = {v: k for k, v in boards_mod.KAMERA_PINS[board.kamera].items()}
     sd = _pins_von(erg.sd.get("pins")) if erg.sd.get("gefunden") else set()
+    if not sd and board and board.sd_pins and boards_mod.sd_leser_vermutet(erg, board.sd_pins):
+        sd = set(board.sd_pins)
     disp = _pins_von(erg.display.get("pins")) if erg.display.get("gefunden") else set()
     i2c = {}
     for bus in erg.i2c:
@@ -155,9 +162,13 @@ def pins_bewerten(erg: Ergebnis, herausgefuehrt=None, board=None):
             rolle = next((k for k, v in erg.kamera["pins"].items() if v == g), "")
             p.klasse, p.status = BELEGT, f"Kamera ({rolle.upper()})"
             p.details.append("Wird von der Kamera benutzt, sobald sie eingeschaltet ist.")
+        elif g in kam_leer:
+            p.klasse, p.status = BELEGT, f"Kamera-Anschluss ({kam_leer[g].upper()})"
+            p.details.append("Gerade steckt keine Kamera – sobald eine dran ist, braucht sie diesen Pin. "
+                             "Nur benutzen, wenn an diesem Board nie eine Kamera hängen soll.")
         elif g in sd:
-            rolle = next((k for k, v in erg.sd["pins"].items() if v == g), "")
-            p.klasse, p.status = BELEGT, f"SD-Karte ({rolle.upper()})"
+            rolle = next((k for k, v in (erg.sd.get("pins") or {}).items() if v == g), "")
+            p.klasse, p.status = BELEGT, f"SD-Karte ({rolle.upper()})" if rolle else "SD-Kartenleser (leer)"
         elif g in disp:
             rolle = next((k for k, v in erg.display["pins"].items() if v == g), "")
             p.klasse, p.status = BELEGT, f"Display ({rolle.upper()})"
@@ -216,22 +227,17 @@ def _passiv(p, roh, chip):
         p.klasse, p.status = UNKLAR, "nicht gemessen"
         return
     if pu == -1:   # nur-Eingang-Pin ohne interne Pulls
-        if mv >= 0 and 200 < mv < 3000:
-            p.klasse, p.status = FREI, f"frei · offen ({mv / 1000:.2f} V)"
-            p.details.append("Nur-Eingang-Pin: Ohne Pull-Widerstände ist nicht sicher erkennbar, ob etwas "
-                             "angeschlossen ist. Gut für analoge Sensoren.")
-        elif mv >= 0:
-            p.klasse, p.status = FREI, f"frei? ({mv / 1000:.2f} V)"
-            p.details.append("Nur-Eingang-Pin: Er liegt fest auf "
-                             f"{'GND' if mv <= 200 else '3,3 V'} – vielleicht hängt etwas dran.")
-        else:
-            p.klasse, p.status = FREI, "frei (nur Eingang)"
+        p.klasse, p.status = FREI, "frei (nur Eingang)"
+        p.details.append("Nur-Eingang-Pin ohne interne Pull-Widerstände: Ob etwas angeschlossen ist, lässt sich "
+                         "hier nicht sicher messen. Gut geeignet für analoge Sensoren.")
+        if p.analog and 400 < mv < 3000:
+            p.details.append(f"Gemessen: {mv / 1000:.2f} V – vielleicht hängt hier schon ein analoger Sensor.")
         return
     if wechsel > 2:
         p.klasse, p.status = UNKLAR, "Signal wechselt"
         p.details.append("Am Pin ändert sich ständig etwas – hier sendet vermutlich ein Gerät.")
         return
-    if p.analog or p.analog2:
+    if p.analog:   # ADC2-Messungen sind beim Scan unzuverlässig (und mit WLAN ohnehin nicht nutzbar)
         if 150 < mv_pu < 3100 and 150 < mv_pd < 3100 and abs(mv_pu - mv_pd) < 500:
             p.klasse, p.status = SENSOR, f"analoges Signal {mv / 1000:.2f} V"
             p.details.append("Hier liefert etwas eine feste Spannung – vermutlich ein analoger Sensor "

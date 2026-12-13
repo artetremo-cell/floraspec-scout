@@ -498,6 +498,11 @@ class SeiteErgebnis(QWidget):
                   "läuft – in der Pin-Tabelle blau markiert.")
         elif e.kamera.get("moeglich") is False or (CHIPS.get(e.chip) and not CHIPS[e.chip].kamera_moeglich):
             karte("📷 Kamera", "Dieser Chip hat keinen Kamera-Anschluss.", "#f4f4f4")
+        elif b and b.kamera:
+            karte("📷 Kamera", "Gerade steckt keine Kamera (oder sie antwortet nicht). Das Board hat aber einen "
+                  "Kamera-Anschluss – dessen Pins sind in der Pin-Tabelle als „Kamera-Anschluss“ reserviert, weil "
+                  "eine Kamera sie braucht, sobald sie dransteckt. Flachbandkabel richtig herum und ganz "
+                  "einstecken.", "#f4f4f4")
         else:
             karte("📷 Kamera", "Keine gefunden. (Geprüft wurden die bekannten Kamera-Boards. Ein Flachband-Kabel muss "
                   "richtig herum und ganz eingesteckt sein.)", "#f4f4f4")
@@ -505,7 +510,11 @@ class SeiteErgebnis(QWidget):
             karte("💾 SD-Karte", f"{e.sd.get('karte')} mit {e.sd.get('mb', 0) / 1024:.1f} GB über {e.sd.get('art')}.")
         else:
             erwartet = b and b.sd
+            leser = b and b.sd_pins and boards.sd_leser_vermutet(e, b.sd_pins)
             karte("💾 SD-Karte", "Keine Karte gefunden." + (
+                f" Der Kartenleser ist aber da (die Leitungen an GPIO {', '.join(map(str, b.sd_pins))} haben "
+                "Pull-up-Widerstände) – es steckt nur keine Karte drin. Diese Pins bitte frei lassen."
+                if leser else
                 " Das Board hat einen Kartenleser – steckt eine Karte drin? Ohne Karte ist er nicht erkennbar."
                 if erwartet else " Ein leerer Kartenleser ist nicht erkennbar – zum Prüfen eine Karte einstecken "
                                  "und nochmal scannen."), "#f4f4f4")

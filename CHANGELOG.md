@@ -11,4 +11,6 @@ Erste Version.
   Übersicht, Pin-Tabelle mit „am Board herausgeführt“, Belegungsvorschlag mit Anschluss-Skizzen.
 - Belegungen speichern, öffnen, importieren, als Text oder Datei exportieren.
 - „Basteln lernen“: 3,3 V / 5 V / GND, Stromgrenzen, Sensoren, Startpins, typische Fehler.
+- Leerer Kamera-Anschluss und leerer SD-Kartenleser (an den Pull-ups erkannt) werden als reserviert angezeigt.
+- Getestet an ESP32 (DevKit) und zwei ESP32-S3-Kamera-Boards (mit/ohne Kamera, mit/ohne SD-Karte).
 - Board-Datenbank mit 15 Boards; Hinweis, dass herausgeführte Pins am Board/beim Hersteller zu prüfen sind.
