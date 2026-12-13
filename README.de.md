@@ -3,7 +3,7 @@
 **Der Pin-Scanner für ESP32-Boards.** Scout prüft dein Board und sagt dir, was du wo anschließen kannst –
 damit du es mit Sensoren bestücken und in [FloraSpec](https://github.com/artetremo-cell/floraspec) einbinden kannst.
 
-[English version](README.md)
+<p align="center"><a href="README.md">🇬🇧 English</a> · <a href="https://github.com/artetremo-cell/floraspec-scout/releases">⬇ Download</a> · <a href="https://github.com/artetremo-cell/floraspec-scout/issues">🐞 Problem melden</a> · <a href="https://discord.gg/wp8vjTJ9bn">💬 Discord</a></p>
 
 ## Was Scout macht
 
@@ -84,7 +84,7 @@ Nicht weitergeben.
 - Programm: `app/scout` (Python, Qt/PySide6, esptool)
 - Technische Details und Protokoll: [docs/TECHNIK.md](docs/TECHNIK.md)
 
-Fragen, Boards ergänzen, Fehler melden: gern über die Issues.
+Fragen, Boards ergänzen, Fehler melden: gern über die [Issues](https://github.com/artetremo-cell/floraspec-scout/issues) oder auf unserem **[Discord-Server](https://discord.gg/wp8vjTJ9bn)** (Deutsch und Englisch).
 
 ## Lizenz
 

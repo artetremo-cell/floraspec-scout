@@ -897,7 +897,8 @@ class SeiteUeber(QWidget):
         t = QLabel(
             f"<p>Scout prüft ESP32, ESP32-S2, ESP32-S3, ESP32-C3 und ESP32-C6: welche Pins frei sind, ob Kamera, "
             f"SD-Karte, Display oder Touch dran sind und welche Sensoren schon hängen.</p>"
-            f"<p>Projekt, Anleitung und Fragen: <a href='{REPO}'>{REPO}</a></p>"
+            f"<p>Projekt, Anleitung und Fragen: <a href='{REPO}'>{REPO}</a><br>"
+            f"Austausch und Hilfe: <a href='https://discord.gg/wp8vjTJ9bn'>Discord-Server von FloraSpec</a></p>"
             f"<p>Lizenz: PolyForm Noncommercial 1.0.0 – frei für private und nicht-kommerzielle Nutzung.</p>"
             f"<p>Enthält das eigenständige esptool von Espressif (GPL-2.0, eigenes Programm, Quellcode github.com/espressif/esptool), Qt for Python (LGPL-3.0) und pyserial (BSD).</p>")
         t.setOpenExternalLinks(True)

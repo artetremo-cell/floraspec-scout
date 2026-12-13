@@ -3,7 +3,9 @@
 **The pin scanner for ESP32 boards.** Scout checks your board and tells you what you can connect where –
 so you can fit it with sensors and use it with [FloraSpec](https://github.com/artetremo-cell/floraspec).
 
-[Deutsche Version](README.de.md) · The app itself is currently in German.
+<p align="center"><a href="README.de.md">🇩🇪 Deutsch</a> · <a href="https://github.com/artetremo-cell/floraspec-scout/releases">⬇ Download</a> · <a href="https://github.com/artetremo-cell/floraspec-scout/issues">🐞 Report a problem</a> · <a href="https://discord.gg/wp8vjTJ9bn">💬 Discord</a></p>
+
+The app itself is currently in German.
 
 ## What Scout does
 
@@ -52,6 +54,10 @@ cd app && ../.venv/bin/python -m scout
 
 Disconnect relays, pumps and lamps – pins are switched briefly during the scan. Sensors may stay connected.
 Firmware backups contain the full flash including stored Wi-Fi passwords – don't share them.
+
+## Community
+
+Questions, ideas, new boards: [issues](https://github.com/artetremo-cell/floraspec-scout/issues) or our **[Discord server](https://discord.gg/wp8vjTJ9bn)** (English and German).
 
 ## License
 
