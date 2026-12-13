@@ -1,0 +1,46 @@
+name: Release bauen
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bauen:
+    strategy:
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Abhängigkeiten
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+      - name: Linux-Bibliotheken für Qt
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libxkbcommon-x11-0 libxcb-cursor0
+      - name: Bauen
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python packaging/bauen.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scout-${{ matrix.os }}
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+      - name: An Release hängen
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          prerelease: true
+          files: |
+            dist/*.zip
+            dist/*.tar.gz

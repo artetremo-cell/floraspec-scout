@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec.bak
+# Firmware-Bau (die fertigen scout-*.bin unter app/scout/firmware werden mit eingecheckt)
+firmware/ScoutFirmware/build/
